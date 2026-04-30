@@ -10,10 +10,18 @@ services:
       - ./data:/app/data
     restart: unless-stopped
 
-  frontend:
-    build: ./frontend
+  user-web:
+    build: ./user-web
     ports:
       - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  admin-web:
+    build: ./admin-web
+    ports:
+      - "8080:80"
     depends_on:
       - backend
     restart: unless-stopped

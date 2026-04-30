@@ -3,17 +3,17 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
 from database import engine, Base
-from routers import auth, products, admin_products, favorites, upload
+from routers import auth, products, admin_products, favorites, upload, categories, homepage, site_config
 
 # 创建所有数据库表
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title=settings.APP_NAME, docs_url="/docs", redoc_url="/redoc")
 
-# CORS
+# CORS — 允许前后端两个源
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL],
+    allow_origins=[settings.FRONTEND_URL, settings.ADMIN_URL],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -25,9 +25,9 @@ app.include_router(products.router)
 app.include_router(admin_products.router)
 app.include_router(favorites.router)
 app.include_router(upload.router)
-
-# 自动建表
-Base.metadata.create_all(bind=engine)
+app.include_router(categories.router)
+app.include_router(homepage.router)
+app.include_router(site_config.router)
 
 
 @app.get("/")

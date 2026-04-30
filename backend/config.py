@@ -28,6 +28,7 @@ class Settings:
 
     # CORS
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:5173")
+    ADMIN_URL: str = os.getenv("ADMIN_URL", "http://localhost:5174")
 
     # 端口
     BACKEND_PORT: int = int(os.getenv("BACKEND_PORT", "8000"))

@@ -5,7 +5,6 @@ const api = axios.create({
   timeout: 30000,
 })
 
-// 请求拦截器：注入 Bearer Token
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token')
   if (token) {
@@ -14,7 +13,6 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// 响应拦截器：401 自动跳转登录
 api.interceptors.response.use(
   (res) => res,
   (err) => {
@@ -22,7 +20,6 @@ api.interceptors.response.use(
       localStorage.removeItem('token')
       localStorage.removeItem('isAdmin')
       localStorage.removeItem('username')
-      window.location.href = '/login'
     }
     return Promise.reject(err)
   }

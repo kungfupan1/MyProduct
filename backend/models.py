@@ -19,6 +19,19 @@ class User(Base):
     favorites = relationship("Favorite", back_populates="user", cascade="all, delete-orphan")
 
 
+class Category(Base):
+    __tablename__ = "categories"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(50), unique=True, nullable=False)
+    icon = Column(String(200), nullable=True, comment="分类图标 URL")
+    sort_order = Column(Integer, default=0, comment="排序，越小越靠前")
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    products = relationship("Product", back_populates="category")
+
+
 class Product(Base):
     __tablename__ = "products"
 
@@ -28,12 +41,18 @@ class Product(Base):
     price = Column(Float, nullable=False, default=0)
     stock = Column(Integer, default=0)
     description = Column(Text, nullable=True)
+    category_id = Column(Integer, ForeignKey("categories.id"), nullable=True)
     is_active = Column(Boolean, default=True)
+    is_hot = Column(Boolean, default=False, comment="热卖推荐")
+    is_banner = Column(Boolean, default=False, comment="首页轮播橱窗")
+    banner_sort = Column(Integer, default=0, comment="橱窗排序")
+    hot_sort = Column(Integer, default=0, comment="热卖排序")
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
 
     images = relationship("ProductImage", back_populates="product", cascade="all, delete-orphan",
                           order_by="ProductImage.sort_order")
+    category = relationship("Category", back_populates="products")
 
 
 class ProductImage(Base):
@@ -60,13 +79,23 @@ class Favorite(Base):
 
 
 class Order(Base):
-    """[V2.0 支付预留] 订单表"""
+    """[V2.0 支付预留]"""
     __tablename__ = "orders"
 
     id = Column(Integer, primary_key=True, index=True)
     order_no = Column(String(64), unique=True, index=True, nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     total_amount = Column(Float, nullable=False, default=0)
-    status = Column(String(20), default="pending")  # pending, paid, shipped, completed
+    status = Column(String(20), default="pending")
     transaction_id = Column(String(100), nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+
+class SiteConfig(Base):
+    """网站全局配置：联系方式等"""
+    __tablename__ = "site_config"
+
+    id = Column(Integer, primary_key=True, index=True)
+    key = Column(String(50), unique=True, index=True, nullable=False)
+    value = Column(Text, nullable=True)
+    comment = Column(String(200), nullable=True)
